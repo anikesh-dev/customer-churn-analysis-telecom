@@ -9,7 +9,18 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix, roc_curve
 
-df = pd.read_excel('Telco_customer_churn.xlsx')  # keep the Kaggle file next to this script
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+CANDIDATES = [os.path.join(HERE, 'Telco_customer_churn.xlsx'),
+              os.path.join(HERE, '..', 'data', 'Telco_customer_churn.xlsx')]
+RAW = next((f for f in CANDIDATES if os.path.exists(f)), None)
+if RAW:
+    df = pd.read_excel(RAW)
+else:
+    print('Original Kaggle xlsx not found, using data/telco_clean.csv instead')
+    df = pd.read_csv(os.path.join(HERE, '..', 'data', 'telco_clean.csv'))
+os.makedirs(os.path.join(HERE, '..', 'output'), exist_ok=True)
+os.chdir(os.path.join(HERE, '..', 'output'))   # charts and results are saved in the output folder
 R = {}
 R['rows'], R['cols'] = df.shape
 df['Total Charges'] = pd.to_numeric(df['Total Charges'].astype(str).str.strip().replace('', np.nan))
